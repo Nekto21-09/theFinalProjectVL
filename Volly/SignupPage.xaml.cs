@@ -11,44 +11,32 @@ public partial class SignupPage : ContentPage
     public SignupPage()
     {
         InitializeComponent();
-
         UpdateRoleSelection();
     }
 
     // BACK BUTTON
-
-    private async void OnBackTapped(
-        object sender, TappedEventArgs e)
+    private async void OnBackTapped(object sender, TappedEventArgs e)
     {
         await Shell.Current.GoToAsync("..");
     }
 
     // SELECT PLAYER
-
-    private void OnPlayerSelected(
-        object sender, TappedEventArgs e)
+    private void OnPlayerSelected(object sender, TappedEventArgs e)
     {
         selectedRole = "Player";
-
         InvitationCodeSection.IsVisible = true;
-
         UpdateRoleSelection();
     }
 
     // SELECT COACH
-
-    private void OnCoachSelected(
-        object sender, TappedEventArgs e)
+    private void OnCoachSelected(object sender, TappedEventArgs e)
     {
         selectedRole = "Coach";
-
         InvitationCodeSection.IsVisible = false;
-
         UpdateRoleSelection();
     }
 
     // UPDATE ROLE HIGHLIGHT
-
     private void UpdateRoleSelection()
     {
         bool isPlayer = selectedRole == "Player";
@@ -70,9 +58,7 @@ public partial class SignupPage : ContentPage
     }
 
     // SHOW / HIDE PASSWORD
-
-    private void OnPasswordToggleClicked(
-        object sender, EventArgs e)
+    private void OnPasswordToggleClicked(object sender, EventArgs e)
     {
         isPasswordVisible = !isPasswordVisible;
 
@@ -83,67 +69,71 @@ public partial class SignupPage : ContentPage
     }
 
     // CREATE ACCOUNT
-
-    private async void OnCreateAccountClicked(
-        object sender, EventArgs e)
+    private async void OnCreateAccountClicked(object sender, EventArgs e)
     {
         if (string.IsNullOrWhiteSpace(FullNameEntry.Text))
         {
-            await DisplayAlert(
-                "Error",
-                "Please enter your full name.",
-                "OK");
+            await DisplayAlert("Error", "Please enter your full name.", "OK");
             return;
         }
 
         if (string.IsNullOrWhiteSpace(EmailEntry.Text))
         {
-            await DisplayAlert(
-                "Error",
-                "Please enter your email or username.",
-                "OK");
+            await DisplayAlert("Error", "Please enter your email.", "OK");
             return;
         }
 
         if (string.IsNullOrWhiteSpace(PasswordEntry.Text))
         {
-            await DisplayAlert(
-                "Error",
-                "Please enter your password.",
-                "OK");
+            await DisplayAlert("Error", "Please enter your password.", "OK");
             return;
         }
 
         if (!TermsCheckBox.IsChecked)
         {
-            await DisplayAlert(
-                "Error",
-                "Please agree to the Terms and Conditions.",
-                "OK");
+            await DisplayAlert("Error", "Please agree to the Terms and Conditions.", "OK");
             return;
         }
 
         try
         {
-            HttpClient httpClient = new HttpClient();
-            string str = await httpClient.GetStringAsync($"http://localhost:5264/signup?username={EmailEntry.Text}&password={PasswordEntry.Text}");
+            using HttpClient httpClient = new HttpClient();
 
-            User user = JsonSerializer.Deserialize<User>(str);
+            string url = "http://localhost:5264/signup" +
+                         $"?username={Uri.EscapeDataString(FullNameEntry.Text.Trim())}" +
+                         $"&password={Uri.EscapeDataString(PasswordEntry.Text)}" +
+                         $"&email={Uri.EscapeDataString(EmailEntry.Text.Trim())}";
 
-            await Shell.Current.GoToAsync("//PlayerHP");
+            HttpResponseMessage response = await httpClient.GetAsync(url);
+
+            string result = await response.Content.ReadAsStringAsync();
+
+            if (response.IsSuccessStatusCode)
+            {
+                User? user = JsonSerializer.Deserialize<User>(result);
+
+                if (user == null)
+                {
+                    await DisplayAlert("Error", "Could not create account.", "OK");
+                    return;
+                }
+
+                await Shell.Current.GoToAsync("//PlayerHP");
+            }
+            else
+            {
+                await DisplayAlert("Signup Error", result, "OK");
+            }
         }
-        catch
+        catch (Exception ex)
         {
-            await DisplayAlertAsync("Error", "An error occurred while logging in.", "OK");
+            await DisplayAlert("Connection Error", ex.Message, "OK");
         }
     }
 
     // LOGIN
-
-
     private async void OnLoginTapped(object sender, TappedEventArgs e)
     {
         await Shell.Current.GoToAsync("LoginPage");
     }
-
 }

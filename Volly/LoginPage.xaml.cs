@@ -50,7 +50,9 @@ public partial class LoginPage : ContentPage
         try
         {
             HttpClient httpClient = new HttpClient();
-            string str = await httpClient.GetStringAsync($"http://localhost:5264/login?username={EmailEntry.Text}&password={PasswordEntry.Text}");
+
+            string str = await httpClient.GetStringAsync(
+                $"http://localhost:5264/login?email={Uri.EscapeDataString(EmailEntry.Text)}&password={Uri.EscapeDataString(PasswordEntry.Text)}");
 
             User user = JsonSerializer.Deserialize<User>(str);
            

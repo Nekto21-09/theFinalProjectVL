@@ -149,7 +149,8 @@
                     Margin="0,0,0,5"/>
 
                 <Label
-                    Text="EMAIL OR USERNAME"
+                    
+                    Text="EMAIL"
                     FontSize="9"
                     FontAttributes="Bold"
                     TextColor="#A7D0FF"/>

@@ -183,8 +183,13 @@ public partial class Tactics : ContentPage
 
     private async void OnVsAiTabClicked(object sender, EventArgs e)
     {
-        await DisplayAlert("Vs AI",
-            "We will build this section after Solo Simulation.", "OK");
+        HttpClient client = new HttpClient();
+
+        string prompt = "give me vollyball tactics";
+
+        string s = await client.GetStringAsync($"http://localhost:5264/askai?request={prompt}");
+
+        await DisplayAlertAsync("AI Response", s, "OK");
     }
 
     private async void OnPerformanceTabClicked(object sender, EventArgs e)
