@@ -1,4 +1,3 @@
-
 using Microsoft.Maui.Platform;
 
 namespace Volly;
@@ -7,6 +6,8 @@ public partial class Tactics : ContentPage
 {
     private readonly Dictionary<Border, Point> originalPositions = new();
     private readonly Dictionary<Border, Point> dragStartPositions = new();
+
+    private readonly Dictionary<Border, Point> soloOriginalPositions = new();
     private readonly Dictionary<Border, Point> soloDragStartPositions = new();
 
     private string selectedScenario = "Serve Receive";
@@ -36,6 +37,7 @@ public partial class Tactics : ContentPage
     public Tactics()
     {
         InitializeComponent();
+
         SaveOriginalPositions();
         SaveSoloOriginalPositions();
     }
@@ -56,12 +58,14 @@ public partial class Tactics : ContentPage
 
     private void SaveSoloOriginalPositions()
     {
+        soloOriginalPositions.Clear();
+
         foreach (View view in SoloPlayerLayer.Children)
         {
             if (view is Border player)
             {
                 Rect bounds = AbsoluteLayout.GetLayoutBounds(player);
-                soloDragStartPositions[player] = new Point(bounds.X, bounds.Y);
+                soloOriginalPositions[player] = new Point(bounds.X, bounds.Y);
             }
         }
     }
@@ -92,8 +96,10 @@ public partial class Tactics : ContentPage
         }
         else
         {
-            await DisplayAlert("Invalid number",
-                "Enter a number between 0 and 99.", "OK");
+            await DisplayAlert(
+                "Invalid number",
+                "Enter a number between 0 and 99.",
+                "OK");
         }
     }
 
@@ -121,7 +127,9 @@ public partial class Tactics : ContentPage
             double newY = Math.Clamp(
                 start.Y + e.TotalY / Math.Max(1, PlayerLayer.Height - 40), 0, 1);
 
-            AbsoluteLayout.SetLayoutBounds(player, new Rect(newX, newY, 40, 40));
+            AbsoluteLayout.SetLayoutBounds(
+                player,
+                new Rect(newX, newY, 40, 40));
         }
         else if (e.StatusType == GestureStatus.Completed ||
                  e.StatusType == GestureStatus.Canceled)
@@ -133,8 +141,12 @@ public partial class Tactics : ContentPage
     private async void OnFormationTapped(object sender, TappedEventArgs e)
     {
         string choice = await DisplayActionSheet(
-            "Choose formation", "Cancel", null,
-            "5-1 Formation", "6-0 Formation", "4-2 Formation");
+            "Choose formation",
+            "Cancel",
+            null,
+            "5-1 Formation",
+            "6-0 Formation",
+            "4-2 Formation");
 
         if (!string.IsNullOrEmpty(choice) && choice != "Cancel")
             FormationLabel.Text = choice;
@@ -187,21 +199,26 @@ public partial class Tactics : ContentPage
 
         string prompt = "give me vollyball tactics";
 
-        string s = await client.GetStringAsync($"http://localhost:5264/askai?request={prompt}");
+        string s = await client.GetStringAsync(
+            $"http://localhost:5264/askai?request={prompt}");
 
         await DisplayAlertAsync("AI Response", s, "OK");
     }
 
     private async void OnPerformanceTabClicked(object sender, EventArgs e)
     {
-        await DisplayAlert("Performance",
-            "We will build the statistics section later.", "OK");
+        await DisplayAlert(
+            "Performance",
+            "We will build the statistics section later.",
+            "OK");
     }
 
     private async void OnMyTacticsTabClicked(object sender, EventArgs e)
     {
-        await DisplayAlert("My Tactics",
-            "Saved tactics will be displayed here.", "OK");
+        await DisplayAlert(
+            "My Tactics",
+            "Saved tactics will be displayed here.",
+            "OK");
     }
 
     // ---------------- SOLO SIM COURT ----------------
@@ -231,7 +248,8 @@ public partial class Tactics : ContentPage
                 start.Y + e.TotalY / Math.Max(1, SoloPlayerLayer.Height - 40), 0, 1);
 
             AbsoluteLayout.SetLayoutBounds(
-                player, new Rect(newX, newY, 40, 40));
+                player,
+                new Rect(newX, newY, 40, 40));
         }
         else if (e.StatusType == GestureStatus.Completed ||
                  e.StatusType == GestureStatus.Canceled)
@@ -242,12 +260,14 @@ public partial class Tactics : ContentPage
 
     private void OnSoloResetClicked(object sender, EventArgs e)
     {
-        foreach (var item in soloDragStartPositions)
+        foreach (var item in soloOriginalPositions)
         {
             AbsoluteLayout.SetLayoutBounds(
                 item.Key,
                 new Rect(item.Value.X, item.Value.Y, 40, 40));
         }
+
+        soloDragStartPositions.Clear();
     }
 
     // ---------------- SCENARIOS ----------------
@@ -265,22 +285,34 @@ public partial class Tactics : ContentPage
         };
 
         ServeReceiveButton.BackgroundColor =
-            scenario == "Serve Receive" ? Color.FromArgb("#253D65") : Color.FromArgb("#111B30");
+            scenario == "Serve Receive"
+                ? Color.FromArgb("#253D65")
+                : Color.FromArgb("#111B30");
 
         DefensiveCoverageButton.BackgroundColor =
-            scenario == "Defensive Coverage" ? Color.FromArgb("#253D65") : Color.FromArgb("#111B30");
+            scenario == "Defensive Coverage"
+                ? Color.FromArgb("#253D65")
+                : Color.FromArgb("#111B30");
 
         TransitionAttackButton.BackgroundColor =
-            scenario == "Transition Attack" ? Color.FromArgb("#253D65") : Color.FromArgb("#111B30");
+            scenario == "Transition Attack"
+                ? Color.FromArgb("#253D65")
+                : Color.FromArgb("#111B30");
 
         ServeReceiveButton.TextColor =
-            scenario == "Serve Receive" ? Colors.White : Color.FromArgb("#A8B5CC");
+            scenario == "Serve Receive"
+                ? Colors.White
+                : Color.FromArgb("#A8B5CC");
 
         DefensiveCoverageButton.TextColor =
-            scenario == "Defensive Coverage" ? Colors.White : Color.FromArgb("#A8B5CC");
+            scenario == "Defensive Coverage"
+                ? Colors.White
+                : Color.FromArgb("#A8B5CC");
 
         TransitionAttackButton.TextColor =
-            scenario == "Transition Attack" ? Colors.White : Color.FromArgb("#A8B5CC");
+            scenario == "Transition Attack"
+                ? Colors.White
+                : Color.FromArgb("#A8B5CC");
 
         SimulationResults.IsVisible = false;
     }
@@ -327,12 +359,29 @@ public partial class Tactics : ContentPage
 
     private async void OnRunSimulationClicked(object sender, EventArgs e)
     {
+        // TRY AGAIN: hide the old results and return to the Solo Sim section.
+        if (sender is Button button &&
+            button.Text.Contains("TRY AGAIN", StringComparison.OrdinalIgnoreCase))
+        {
+            SimulationResults.IsVisible = false;
+
+            await MainScrollView.ScrollToAsync(
+                SoloSimContent,
+                ScrollToPosition.Start,
+                true);
+
+            return;
+        }
+
         try
         {
             if (demoPlayers.Count == 0)
             {
-                await DisplayAlert("No players",
-                    "There are no players available for this simulation.", "OK");
+                await DisplayAlert(
+                    "No players",
+                    "There are no players available for this simulation.",
+                    "OK");
+
                 return;
             }
 
@@ -373,9 +422,14 @@ public partial class Tactics : ContentPage
 
             int weakValue = weakArea switch
             {
-                "Reception" => (int)Math.Round(demoPlayers.Average(p => p.Reception)),
-                "Defense" => (int)Math.Round(demoPlayers.Average(p => p.Defense)),
+                "Reception" => (int)Math.Round(
+                    demoPlayers.Average(p => p.Reception)),
+
+                "Defense" => (int)Math.Round(
+                    demoPlayers.Average(p => p.Defense)),
+
                 "Attack" => attackValue,
+
                 _ => 0
             };
 
@@ -397,10 +451,12 @@ public partial class Tactics : ContentPage
 
             SimulationResults.IsVisible = true;
 
-            // Allow the results to appear, then scroll down to them.
             await Task.Yield();
+
             await MainScrollView.ScrollToAsync(
-                SimulationResults, ScrollToPosition.End, true);
+                SimulationResults,
+                ScrollToPosition.End,
+                true);
         }
         catch (Exception ex)
         {
@@ -420,16 +476,25 @@ public partial class Tactics : ContentPage
 
     private async void OnViewTapped(object sender, TappedEventArgs e)
     {
-        await DisplayAlert("View", "This page will be created later.", "OK");
+        await DisplayAlert(
+            "View",
+            "This page will be created later.",
+            "OK");
     }
 
     private async void OnBookTapped(object sender, TappedEventArgs e)
     {
-        await DisplayAlert("Book", "This page will be created later.", "OK");
+        await DisplayAlert(
+            "Book",
+            "This page will be created later.",
+            "OK");
     }
 
     private async void OnYouTapped(object sender, TappedEventArgs e)
     {
-        await DisplayAlert("You", "This page will be created later.", "OK");
+        await DisplayAlert(
+            "You",
+            "This page will be created later.",
+            "OK");
     }
 }
