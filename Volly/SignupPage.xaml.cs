@@ -1,4 +1,4 @@
-
+using System.Net.Http.Json;
 using System.Text.Json;
 
 namespace Volly;
@@ -14,13 +14,11 @@ public partial class SignupPage : ContentPage
         UpdateRoleSelection();
     }
 
-    // BACK BUTTON
     private async void OnBackTapped(object sender, TappedEventArgs e)
     {
         await Shell.Current.GoToAsync("..");
     }
 
-    // SELECT PLAYER
     private void OnPlayerSelected(object sender, TappedEventArgs e)
     {
         selectedRole = "Player";
@@ -28,7 +26,6 @@ public partial class SignupPage : ContentPage
         UpdateRoleSelection();
     }
 
-    // SELECT COACH
     private void OnCoachSelected(object sender, TappedEventArgs e)
     {
         selectedRole = "Coach";
@@ -36,54 +33,46 @@ public partial class SignupPage : ContentPage
         UpdateRoleSelection();
     }
 
-    // UPDATE ROLE HIGHLIGHT
     private void UpdateRoleSelection()
     {
         bool isPlayer = selectedRole == "Player";
 
-        PlayerRoleBorder.Background =
-            new SolidColorBrush(
-                isPlayer
-                ? Color.FromArgb("#1B2942")
-                : Colors.Transparent);
+        PlayerRoleBorder.Background = new SolidColorBrush(
+            isPlayer ? Color.FromArgb("#1B2942") : Colors.Transparent);
 
-        CoachRoleBorder.Background =
-            new SolidColorBrush(
-                !isPlayer
-                ? Color.FromArgb("#1B2942")
-                : Colors.Transparent);
+        CoachRoleBorder.Background = new SolidColorBrush(
+            !isPlayer ? Color.FromArgb("#1B2942") : Colors.Transparent);
 
         PlayerRoleLabel.TextColor = Colors.White;
         CoachRoleLabel.TextColor = Colors.White;
     }
 
-    // SHOW / HIDE PASSWORD
     private void OnPasswordToggleClicked(object sender, EventArgs e)
     {
         isPasswordVisible = !isPasswordVisible;
-
         PasswordEntry.IsPassword = !isPasswordVisible;
-
-        PasswordToggleButton.Text =
-            isPasswordVisible ? "◎" : "◉";
+        PasswordToggleButton.Text = isPasswordVisible ? "◎" : "◉";
     }
 
-    // CREATE ACCOUNT
     private async void OnCreateAccountClicked(object sender, EventArgs e)
     {
-        if (string.IsNullOrWhiteSpace(FullNameEntry.Text))
+        string name = FullNameEntry.Text?.Trim() ?? "";
+        string email = EmailEntry.Text?.Trim() ?? "";
+        string password = PasswordEntry.Text ?? "";
+
+        if (string.IsNullOrWhiteSpace(name))
         {
             await DisplayAlert("Error", "Please enter your full name.", "OK");
             return;
         }
 
-        if (string.IsNullOrWhiteSpace(EmailEntry.Text))
+        if (string.IsNullOrWhiteSpace(email))
         {
             await DisplayAlert("Error", "Please enter your email.", "OK");
             return;
         }
 
-        if (string.IsNullOrWhiteSpace(PasswordEntry.Text))
+        if (string.IsNullOrWhiteSpace(password))
         {
             await DisplayAlert("Error", "Please enter your password.", "OK");
             return;
@@ -99,30 +88,39 @@ public partial class SignupPage : ContentPage
         {
             using HttpClient httpClient = new HttpClient();
 
-            string url = "http://localhost:5264/signup" +
-                         $"?username={Uri.EscapeDataString(FullNameEntry.Text.Trim())}" +
-                         $"&password={Uri.EscapeDataString(PasswordEntry.Text)}" +
-                         $"&email={Uri.EscapeDataString(EmailEntry.Text.Trim())}";
+            var request = new
+            {
+                Name = name,
+                Email = email,
+                Password = password,
+                Role = selectedRole
+            };
 
-            HttpResponseMessage response = await httpClient.GetAsync(url);
+            HttpResponseMessage response = await httpClient.PostAsJsonAsync(
+                "http://localhost:5264/signup",
+                request);
 
             string result = await response.Content.ReadAsStringAsync();
 
             if (response.IsSuccessStatusCode)
             {
-                User? user = JsonSerializer.Deserialize<User>(result);
-
-                if (user == null)
-                {
-                    await DisplayAlert("Error", "Could not create account.", "OK");
-                    return;
-                }
-
+                // После успешной регистрации открываем страницу игрока.
+                // Когда добавим Coach-страницу, направим тренера туда.
                 await Shell.Current.GoToAsync("//PlayerHP");
             }
             else
             {
-                await DisplayAlert("Signup Error", result, "OK");
+                ApiResponse? error = JsonSerializer.Deserialize<ApiResponse>(
+     result,
+     new JsonSerializerOptions
+     {
+         PropertyNameCaseInsensitive = true
+     });
+
+                await DisplayAlert(
+                    "Signup Error",
+                    error?.Message ?? result,
+                    "OK");
             }
         }
         catch (Exception ex)
@@ -131,9 +129,14 @@ public partial class SignupPage : ContentPage
         }
     }
 
-    // LOGIN
     private async void OnLoginTapped(object sender, TappedEventArgs e)
     {
         await Shell.Current.GoToAsync("LoginPage");
+    }
+
+    private class ApiResponse
+    {
+        public bool Success { get; set; }
+        public string Message { get; set; } = "";
     }
 }

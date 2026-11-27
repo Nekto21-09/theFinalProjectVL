@@ -19,10 +19,11 @@
                                Text="Good morning,"
                                FontSize="13"
                                TextColor="#8DBEFF"/>
-                        <Label Text="Alex"
-                               FontSize="25"
-                               FontAttributes="Bold"
-                               TextColor="White"/>
+                        <Label x:Name="PlayerNameLabel"
+       Text="Player"
+       FontSize="25"
+       FontAttributes="Bold"
+       TextColor="White"/>
                         <Label Text="Ready to own every moment?"
                                FontSize="12"
                                TextColor="#A8B5CC"/>

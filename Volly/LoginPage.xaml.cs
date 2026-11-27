@@ -1,4 +1,4 @@
-
+using System.Net.Http.Json;
 using System.Text.Json;
 
 namespace Volly;
@@ -20,7 +20,6 @@ public partial class LoginPage : ContentPage
     private void OnPasswordToggleClicked(object sender, EventArgs e)
     {
         isPasswordVisible = !isPasswordVisible;
-
         PasswordEntry.IsPassword = !isPasswordVisible;
         PasswordToggleButton.Text = isPasswordVisible ? "◎" : "◉";
     }
@@ -35,13 +34,16 @@ public partial class LoginPage : ContentPage
 
     private async void OnLoginClicked(object sender, EventArgs e)
     {
-        if (string.IsNullOrWhiteSpace(EmailEntry.Text))
+        string email = EmailEntry.Text?.Trim() ?? "";
+        string password = PasswordEntry.Text ?? "";
+
+        if (string.IsNullOrWhiteSpace(email))
         {
-            await DisplayAlert("Error", "Please enter your email or username.", "OK");
+            await DisplayAlert("Error", "Please enter your email.", "OK");
             return;
         }
 
-        if (string.IsNullOrWhiteSpace(PasswordEntry.Text))
+        if (string.IsNullOrWhiteSpace(password))
         {
             await DisplayAlert("Error", "Please enter your password.", "OK");
             return;
@@ -49,24 +51,49 @@ public partial class LoginPage : ContentPage
 
         try
         {
-            HttpClient httpClient = new HttpClient();
+            using HttpClient httpClient = new HttpClient();
 
-            string str = await httpClient.GetStringAsync(
-                $"http://localhost:5264/login?email={Uri.EscapeDataString(EmailEntry.Text)}&password={Uri.EscapeDataString(PasswordEntry.Text)}");
+            var request = new
+            {
+                Email = email,
+                Password = password
+            };
 
-            User user = JsonSerializer.Deserialize<User>(str);
-           
+            HttpResponseMessage response = await httpClient.PostAsJsonAsync(
+                "http://localhost:5264/login",
+                request);
 
-            await Shell.Current.GoToAsync("//PlayerHP");
+            string result = await response.Content.ReadAsStringAsync();
+
+            if (response.IsSuccessStatusCode)
+            {
+                await Shell.Current.GoToAsync("//PlayerHP");
+            }
+            else
+            {
+                ApiResponse? error =
+                    JsonSerializer.Deserialize<ApiResponse>(result);
+
+                await DisplayAlert(
+                    "Login Error",
+                    error?.Message ?? result,
+                    "OK");
+            }
         }
-        catch
+        catch (Exception ex)
         {
-            await DisplayAlertAsync("Error", "An error occurred while logging in.", "OK");
+            await DisplayAlert("Connection Error", ex.Message, "OK");
         }
     }
 
     private async void x(object sender, TappedEventArgs e)
     {
         await Shell.Current.GoToAsync("SignupPage");
+    }
+
+    private class ApiResponse
+    {
+        public bool Success { get; set; }
+        public string Message { get; set; } = "";
     }
 }
