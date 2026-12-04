@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="Volly.PlayerTeams"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    Shell.NavBarIsVisible="False"
+    BackgroundColor="#080E20">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20,24" Spacing="20">
+
+            <Label
+                Text="‹  Back"
+                FontSize="15"
+                TextColor="#72A8F2">
+                <Label.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnBackTapped"/>
+                </Label.GestureRecognizers>
+            </Label>
+
+            <VerticalStackLayout Spacing="6">
+                <Label
+                    Text="My Team"
+                    FontSize="25"
+                    FontAttributes="Bold"
+                    TextColor="White"/>
+
+                <Label
+                    Text="Your team information"
+                    FontSize="13"
+                    TextColor="#A8B5CC"/>
+            </VerticalStackLayout>
+
+            <Border
+                BackgroundColor="#111B30"
+                Stroke="#263A5A"
+                StrokeThickness="1"
+                StrokeShape="RoundRectangle 18"
+                Padding="18">
+
+                <VerticalStackLayout Spacing="12">
+                    <Label
+                        Text="TEAM"
+                        FontSize="10"
+                        FontAttributes="Bold"
+                        TextColor="#8DBEFF"
+                        CharacterSpacing="1"/>
+
+                    <Label
+                        x:Name="TeamNameLabel"
+                        Text="Loading team..."
+                        FontSize="21"
+                        FontAttributes="Bold"
+                        TextColor="White"/>
+
+                    <Label
+                        x:Name="TeamCodeLabel"
+                        Text="Invite code:"
+                        FontSize="13"
+                        TextColor="#9CCBFF"/>
+
+                    <Label
+                        x:Name="CoachLabel"
+                        Text="Coach:"
+                        FontSize="13"
+                        TextColor="#A8B5CC"/>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border
+                BackgroundColor="#111B30"
+                Stroke="#263A5A"
+                StrokeThickness="1"
+                StrokeShape="RoundRectangle 18"
+                Padding="18">
+
+                <VerticalStackLayout Spacing="12">
+                    <Label
+                        Text="PLAYERS"
+                        FontSize="10"
+                        FontAttributes="Bold"
+                        TextColor="#8DBEFF"
+                        CharacterSpacing="1"/>
+
+                    <VerticalStackLayout
+                        x:Name="PlayersList"
+                        Spacing="8"/>
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

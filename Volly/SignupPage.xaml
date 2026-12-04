@@ -221,7 +221,7 @@
 
                         <Label
                             Grid.Column="1"
-                            Text="Optional"
+                            Text="Required"
                             FontSize="9"
                             TextColor="#A7D0FF"/>
 

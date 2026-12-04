@@ -1,0 +1,489 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage
+    x:Class="Volly.CoachHp"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    BackgroundColor="#080E20"
+    Shell.NavBarIsVisible="False">
+
+    <Grid RowDefinitions="*,Auto"
+          BackgroundColor="#080E20">
+
+        <ScrollView Grid.Row="0">
+            <VerticalStackLayout Padding="24,24,24,28"
+                                 Spacing="22">
+
+                <!-- Header -->
+                <Grid ColumnDefinitions="*,Auto">
+                    <VerticalStackLayout Spacing="5">
+                        <Label x:Name="DateLabel"
+                               Text="TODAY"
+                               FontSize="12"
+                               FontAttributes="Bold"
+                               TextColor="#8BAEFF"
+                               CharacterSpacing="1.5" />
+
+                        <Label Text="Coach Dashboard"
+                               FontSize="28"
+                               FontAttributes="Bold"
+                               TextColor="White" />
+                    </VerticalStackLayout>
+
+                    <Border Grid.Column="1"
+                            WidthRequest="54"
+                            HeightRequest="54"
+                            BackgroundColor="#142039"
+                            Stroke="#263653"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 27"
+                            VerticalOptions="Center">
+                        <Label Text="♧"
+                               FontSize="26"
+                               TextColor="White"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center" />
+                    </Border>
+                </Grid>
+
+                <!-- Welcome card -->
+                <Border Padding="20"
+                        BackgroundColor="#1B2D4D"
+                        Stroke="#2C456D"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 24">
+
+                    <Grid ColumnDefinitions="*,Auto"
+                          ColumnSpacing="12">
+
+                        <VerticalStackLayout Spacing="10"
+                                             VerticalOptions="Center">
+                            <Label x:Name="WelcomeLabel"
+                                   Text="WELCOME, COACH"
+                                   FontSize="11"
+                                   FontAttributes="Bold"
+                                   TextColor="#8BAEFF"
+                                   CharacterSpacing="1.2" />
+
+                            <Label Text="Build the team.&#10;Shape the game."
+                                   FontSize="24"
+                                   FontAttributes="Bold"
+                                   TextColor="White" />
+                        </VerticalStackLayout>
+
+                        <Border Grid.Column="1"
+                                WidthRequest="68"
+                                HeightRequest="68"
+                                BackgroundColor="#9B5DE5"
+                                Stroke="#B78AF2"
+                                StrokeThickness="1"
+                                StrokeShape="RoundRectangle 22"
+                                VerticalOptions="Center">
+                            <Label x:Name="InitialsLabel"
+                                   Text="CO"
+                                   FontSize="20"
+                                   FontAttributes="Bold"
+                                   TextColor="White"
+                                   HorizontalOptions="Center"
+                                   VerticalOptions="Center" />
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- Statistics -->
+                <Grid ColumnDefinitions="*,*"
+                      RowDefinitions="Auto,Auto"
+                      ColumnSpacing="14"
+                      RowSpacing="14">
+
+                    <!-- Players -->
+                    <Border Grid.Row="0"
+                            Grid.Column="0"
+                            Padding="16"
+                            BackgroundColor="#121D32"
+                            Stroke="#25344F"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 22">
+
+                        <VerticalStackLayout Spacing="10">
+                            <Border WidthRequest="44"
+                                    HeightRequest="44"
+                                    BackgroundColor="#1B304B"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 14">
+                                <Label Text="♙"
+                                       FontSize="24"
+                                       TextColor="#9CCBFF"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center" />
+                            </Border>
+
+                            <Label Text="Players"
+                                   FontSize="14"
+                                   TextColor="#91A7C8" />
+
+                            <Label x:Name="PlayersCountLabel"
+                                   Text="—"
+                                   FontSize="28"
+                                   FontAttributes="Bold"
+                                   TextColor="White" />
+
+                            <Label x:Name="PlayersDescriptionLabel"
+                                   Text="Loading players..."
+                                   FontSize="12"
+                                   TextColor="#8195B5" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Teams -->
+                    <Border Grid.Row="0"
+                            Grid.Column="1"
+                            Padding="16"
+                            BackgroundColor="#121D32"
+                            Stroke="#25344F"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 22">
+
+                        <VerticalStackLayout Spacing="10">
+                            <Border WidthRequest="44"
+                                    HeightRequest="44"
+                                    BackgroundColor="#1B304B"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 14">
+                                <Label Text="▦"
+                                       FontSize="24"
+                                       TextColor="#9CCBFF"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center" />
+                            </Border>
+
+                            <Label Text="Teams"
+                                   FontSize="14"
+                                   TextColor="#91A7C8" />
+
+                            <Label x:Name="TeamsCountLabel"
+                                   Text="—"
+                                   FontSize="28"
+                                   FontAttributes="Bold"
+                                   TextColor="White" />
+
+                            <Label x:Name="TeamsDescriptionLabel"
+                                   Text="Loading teams..."
+                                   FontSize="12"
+                                   TextColor="#8195B5" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Attendance -->
+                    <Border Grid.Row="1"
+                            Grid.Column="0"
+                            Padding="16"
+                            BackgroundColor="#121D32"
+                            Stroke="#25344F"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 22">
+
+                        <VerticalStackLayout Spacing="10">
+                            <Border WidthRequest="44"
+                                    HeightRequest="44"
+                                    BackgroundColor="#153B3C"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 14">
+                                <Label Text="✓"
+                                       FontSize="25"
+                                       TextColor="#55D6A4"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center" />
+                            </Border>
+
+                            <Label Text="Attendance"
+                                   FontSize="14"
+                                   TextColor="#91A7C8" />
+
+                            <Label Text="—"
+                                   FontSize="28"
+                                   FontAttributes="Bold"
+                                   TextColor="White" />
+
+                            <Label Text="No attendance data"
+                                   FontSize="12"
+                                   TextColor="#8195B5" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Team score -->
+                    <Border Grid.Row="1"
+                            Grid.Column="1"
+                            Padding="16"
+                            BackgroundColor="#121D32"
+                            Stroke="#25344F"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 22">
+
+                        <VerticalStackLayout Spacing="10">
+                            <Border WidthRequest="44"
+                                    HeightRequest="44"
+                                    BackgroundColor="#30264D"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 14">
+                                <Label Text="↗"
+                                       FontSize="25"
+                                       TextColor="#B99AFF"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center" />
+                            </Border>
+
+                            <Label Text="Team score"
+                                   FontSize="14"
+                                   TextColor="#91A7C8" />
+
+                            <Label Text="—"
+                                   FontSize="28"
+                                   FontAttributes="Bold"
+                                   TextColor="White" />
+
+                            <Label Text="No performance data"
+                                   FontSize="12"
+                                   TextColor="#8195B5" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+                <!-- Today's schedule -->
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Text="Today's schedule"
+                           FontSize="21"
+                           FontAttributes="Bold"
+                           TextColor="White" />
+
+                    <Label Grid.Column="1"
+                           Text="Full schedule"
+                           FontSize="13"
+                           FontAttributes="Bold"
+                           TextColor="#8BAEFF"
+                           VerticalOptions="Center" />
+                </Grid>
+
+                <Border Padding="18"
+                        BackgroundColor="#121D32"
+                        Stroke="#25344F"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 20">
+
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="No training scheduled"
+                               FontSize="15"
+                               FontAttributes="Bold"
+                               TextColor="White" />
+
+                        <Label Text="Your scheduled sessions will appear here."
+                               FontSize="12"
+                               TextColor="#8195B5" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Quick actions -->
+                <Label Text="Quick actions"
+                       FontSize="21"
+                       FontAttributes="Bold"
+                       TextColor="White" />
+
+                <Grid ColumnDefinitions="*,*,*"
+                      ColumnSpacing="10">
+
+                    <Border Grid.Column="0"
+                            Padding="8"
+                            BackgroundColor="#121D32"
+                            Stroke="#25344F"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 20">
+
+                        <VerticalStackLayout Spacing="12"
+                                             HorizontalOptions="Center">
+                            <Border WidthRequest="48"
+                                    HeightRequest="48"
+                                    BackgroundColor="#1B304B"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 14">
+                                <Label Text="+"
+                                       FontSize="30"
+                                       TextColor="#9CCBFF"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center" />
+                            </Border>
+
+                            <Label Text="Create training"
+                                   FontSize="11"
+                                   FontAttributes="Bold"
+                                   TextColor="White"
+                                   HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Column="1"
+                            Padding="8"
+                            BackgroundColor="#121D32"
+                            Stroke="#25344F"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 20">
+
+                        <VerticalStackLayout Spacing="12"
+                                             HorizontalOptions="Center">
+                            <Border WidthRequest="48"
+                                    HeightRequest="48"
+                                    BackgroundColor="#1B304B"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 14">
+                                <Label Text="▦"
+                                       FontSize="25"
+                                       TextColor="#9CCBFF"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center" />
+                            </Border>
+
+                            <Label Text="Coach board"
+                                   FontSize="11"
+                                   FontAttributes="Bold"
+                                   TextColor="White"
+                                   HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Grid.Column="2"
+                            Padding="8"
+                            BackgroundColor="#121D32"
+                            Stroke="#25344F"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 20">
+
+                        <VerticalStackLayout Spacing="12"
+                                             HorizontalOptions="Center">
+                            <Border WidthRequest="48"
+                                    HeightRequest="48"
+                                    BackgroundColor="#1B304B"
+                                    StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 14">
+                                <Label Text="♙"
+                                       FontSize="25"
+                                       TextColor="#9CCBFF"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center" />
+                            </Border>
+
+                            <Label Text="View teams"
+                                   FontSize="11"
+                                   FontAttributes="Bold"
+                                   TextColor="White"
+                                   HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+                <!-- Player reports -->
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Text="Player reports"
+                           FontSize="21"
+                           FontAttributes="Bold"
+                           TextColor="White" />
+
+                    <Label Grid.Column="1"
+                           Text="View all"
+                           FontSize="13"
+                           FontAttributes="Bold"
+                           TextColor="#8BAEFF"
+                           VerticalOptions="Center" />
+                </Grid>
+
+                <Border Padding="18"
+                        BackgroundColor="#121D32"
+                        Stroke="#25344F"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 20">
+
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="No player reports yet"
+                               FontSize="15"
+                               FontAttributes="Bold"
+                               TextColor="White" />
+
+                        <Label Text="Player updates and completed training reports will appear here."
+                               FontSize="12"
+                               TextColor="#8195B5" />
+                    </VerticalStackLayout>
+                </Border>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Bottom navigation -->
+        <Grid Grid.Row="1"
+              ColumnDefinitions="*,*,*,*,*"
+              Padding="8,10,8,14"
+              BackgroundColor="#0C1629">
+
+            <VerticalStackLayout Grid.Column="0"
+                                 Spacing="5"
+                                 HorizontalOptions="Center">
+                <Label Text="⌂"
+                       FontSize="25"
+                       TextColor="#8BAEFF"
+                       HorizontalOptions="Center" />
+                <Label Text="Dashboard"
+                       FontSize="10"
+                       TextColor="#8BAEFF"
+                       HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Grid.Column="1"
+                                 Spacing="5"
+                                 HorizontalOptions="Center">
+                <Label Text="♙"
+                       FontSize="23"
+                       TextColor="#8195B5"
+                       HorizontalOptions="Center" />
+                <Label Text="Teams"
+                       FontSize="10"
+                       TextColor="#8195B5"
+                       HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Grid.Column="2"
+                                 Spacing="5"
+                                 HorizontalOptions="Center">
+                <Label Text="▦"
+                       FontSize="23"
+                       TextColor="#8195B5"
+                       HorizontalOptions="Center" />
+                <Label Text="Coach Board"
+                       FontSize="10"
+                       TextColor="#8195B5"
+                       HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Grid.Column="3"
+                                 Spacing="5"
+                                 HorizontalOptions="Center">
+                <Label Text="↔"
+                       FontSize="23"
+                       TextColor="#8195B5"
+                       HorizontalOptions="Center" />
+                <Label Text="Training"
+                       FontSize="10"
+                       TextColor="#8195B5"
+                       HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Grid.Column="4"
+                                 Spacing="5"
+                                 HorizontalOptions="Center">
+                <Label Text="▥"
+                       FontSize="23"
+                       TextColor="#8195B5"
+                       HorizontalOptions="Center" />
+                <Label Text="Analytics"
+                       FontSize="10"
+                       TextColor="#8195B5"
+                       HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+        </Grid>
+    </Grid>
+</ContentPage>

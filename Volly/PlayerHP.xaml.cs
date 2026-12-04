@@ -1,33 +1,88 @@
+using System.Net.Http;
+using System.Net.Http.Json;
+using System.Text.Json.Serialization;
+using System.Threading.Tasks;
 
 namespace Volly;
 
 public partial class PlayerHP : ContentPage
 {
-    // Goals assigned by the coach.
-    // Later these values will come from the database.
-    private const double WaterGoal = 3.0;
-    private const double SleepGoal = 8.0;
+    private double? waterConsumed;
+    private double? sleepHours;
 
-    // Player's reported results.
-    private double waterConsumed = 0;
-    private double sleepHours = 0;
-    private bool exercisesCompleted = false;
-    private bool exercisesReported = false;
-
-    private string attendance = "";
-
-    // Demo value until previous week's reports are available.
-    private double? previousWeekProgress = null;
+    private readonly HttpClient httpClient = new();
+    private const string ApiBaseUrl = "http://localhost:5264";
 
     public PlayerHP()
     {
         InitializeComponent();
+
+        PlayerNameLabel.Text = Preferences.Get("CurrentUserName", "Player");
 
         UpdateGreeting();
         UpdateWater();
         UpdateSleep();
         UpdateWeeklyProgress();
     }
+
+    // ---------------- TEAM ----------------
+
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        await LoadHomeTeamAsync();
+    }
+
+    private async Task LoadHomeTeamAsync()
+    {
+        int teamId = Preferences.Get("CurrentUserTeamId", 0);
+
+        if (teamId <= 0)
+        {
+            HomeTeamNameLabel.Text = "No team yet";
+            HomeTeamInfoLabel.Text = "Join a team to see its details.";
+            return;
+        }
+
+        try
+        {
+            var response = await httpClient.GetFromJsonAsync<HomeTeamResponse>(
+                $"{ApiBaseUrl}/teams/{teamId}");
+
+            if (response?.Team == null)
+            {
+                HomeTeamNameLabel.Text = "Team unavailable";
+                HomeTeamInfoLabel.Text = "Could not load team information.";
+                return;
+            }
+
+            HomeTeamNameLabel.Text = response.Team.Name;
+            HomeTeamInfoLabel.Text =
+                $"Coach: {response.Team.CoachName ?? "Not assigned"}";
+        }
+        catch
+        {
+            HomeTeamNameLabel.Text = "Team unavailable";
+            HomeTeamInfoLabel.Text = "Could not load team information.";
+        }
+    }
+
+    private class HomeTeamResponse
+    {
+        [JsonPropertyName("team")]
+        public HomeTeamInfo? Team { get; set; }
+    }
+
+    private class HomeTeamInfo
+    {
+        [JsonPropertyName("name")]
+        public string Name { get; set; } = "";
+
+        [JsonPropertyName("coachName")]
+        public string? CoachName { get; set; }
+    }
+
+    // ---------------- GREETING ----------------
 
     private void UpdateGreeting()
     {
@@ -43,48 +98,13 @@ public partial class PlayerHP : ContentPage
             GreetingLabel.Text = "Good night,";
     }
 
-    // ---------------- ATTENDANCE ----------------
-
-    private void SetAttendance(string value)
-    {
-        attendance = value;
-
-        GoingButton.BackgroundColor =
-            value == "Going" ? Color.FromArgb("#253D65") : Color.FromArgb("#0D172A");
-
-        MaybeButton.BackgroundColor =
-            value == "Maybe" ? Color.FromArgb("#253D65") : Color.FromArgb("#0D172A");
-
-        CantAttendButton.BackgroundColor =
-            value == "Can't attend" ? Color.FromArgb("#253D65") : Color.FromArgb("#0D172A");
-
-        GoingButton.TextColor = value == "Going" ? Colors.White : Color.FromArgb("#A8B5CC");
-        MaybeButton.TextColor = value == "Maybe" ? Colors.White : Color.FromArgb("#A8B5CC");
-        CantAttendButton.TextColor = value == "Can't attend" ? Colors.White : Color.FromArgb("#A8B5CC");
-    }
-
-    private void OnGoingClicked(object sender, EventArgs e)
-    {
-        SetAttendance("Going");
-    }
-
-    private void OnMaybeClicked(object sender, EventArgs e)
-    {
-        SetAttendance("Maybe");
-    }
-
-    private void OnCantAttendClicked(object sender, EventArgs e)
-    {
-        SetAttendance("Can't attend");
-    }
-
     // ---------------- WATER ----------------
 
     private async void OnWaterTapped(object sender, TappedEventArgs e)
     {
         string result = await DisplayPromptAsync(
             "Water intake",
-            $"Your coach's goal is {WaterGoal:0.#} liters.\nHow many liters did you drink today?",
+            "How many liters of water did you drink today?",
             "Save",
             "Cancel",
             "Example: 2.5",
@@ -93,19 +113,20 @@ public partial class PlayerHP : ContentPage
         if (string.IsNullOrWhiteSpace(result))
             return;
 
-        if (double.TryParse(result.Replace(',', '.'),
-                            System.Globalization.NumberStyles.Any,
-                            System.Globalization.CultureInfo.InvariantCulture,
-                            out double amount)
+        if (double.TryParse(
+                result.Replace(',', '.'),
+                System.Globalization.NumberStyles.Any,
+                System.Globalization.CultureInfo.InvariantCulture,
+                out double amount)
             && amount >= 0)
         {
             waterConsumed = amount;
             UpdateWater();
-            UpdateWeeklyProgress();
         }
         else
         {
-            await DisplayAlert("Invalid value",
+            await DisplayAlert(
+                "Invalid value",
                 "Please enter a valid number of liters.",
                 "OK");
         }
@@ -113,8 +134,9 @@ public partial class PlayerHP : ContentPage
 
     private void UpdateWater()
     {
-        WaterProgressLabel.Text =
-            $"{waterConsumed:0.##} L / {WaterGoal:0.#} L";
+        WaterProgressLabel.Text = waterConsumed.HasValue
+            ? $"Reported today: {waterConsumed.Value:0.##} L"
+            : "No report today";
     }
 
     // ---------------- SLEEP ----------------
@@ -123,28 +145,29 @@ public partial class PlayerHP : ContentPage
     {
         string result = await DisplayPromptAsync(
             "Sleep report",
-            $"Your coach's goal is {SleepGoal:0.#} hours.\nHow many hours did you sleep?",
+            "How many hours did you sleep?",
             "Save",
             "Cancel",
-            "Example: 6.5",
+            "Example: 7.5",
             keyboard: Keyboard.Numeric);
 
         if (string.IsNullOrWhiteSpace(result))
             return;
 
-        if (double.TryParse(result.Replace(',', '.'),
-                            System.Globalization.NumberStyles.Any,
-                            System.Globalization.CultureInfo.InvariantCulture,
-                            out double amount)
+        if (double.TryParse(
+                result.Replace(',', '.'),
+                System.Globalization.NumberStyles.Any,
+                System.Globalization.CultureInfo.InvariantCulture,
+                out double amount)
             && amount >= 0)
         {
             sleepHours = amount;
             UpdateSleep();
-            UpdateWeeklyProgress();
         }
         else
         {
-            await DisplayAlert("Invalid value",
+            await DisplayAlert(
+                "Invalid value",
                 "Please enter a valid number of hours.",
                 "OK");
         }
@@ -152,43 +175,18 @@ public partial class PlayerHP : ContentPage
 
     private void UpdateSleep()
     {
-        SleepProgressLabel.Text =
-            $"Reported: {sleepHours:0.##} / {SleepGoal:0.#} hours";
+        SleepProgressLabel.Text = sleepHours.HasValue
+            ? $"Reported: {sleepHours.Value:0.##} hours"
+            : "No report today";
     }
 
     // ---------------- EXERCISES ----------------
 
     private async void OnExerciseTapped(object sender, TappedEventArgs e)
     {
-        string answer = await DisplayActionSheet(
-            "Explosive jump series",
-            "Cancel",
-            null,
-            "Completed",
-            "Not completed");
-
-        if (answer == "Completed")
-        {
-            exercisesCompleted = true;
-            exercisesReported = true;
-        }
-        else if (answer == "Not completed")
-        {
-            exercisesCompleted = false;
-            exercisesReported = true;
-        }
-        else
-        {
-            return;
-        }
-
-        UpdateWeeklyProgress();
-
         await DisplayAlert(
-            "Report saved",
-            exercisesCompleted
-                ? "Your coach's exercise was marked as completed."
-                : "Your report was saved as not completed.",
+            "Today's plan",
+            "No exercises have been assigned yet.",
             "OK");
     }
 
@@ -196,95 +194,52 @@ public partial class PlayerHP : ContentPage
 
     private void UpdateWeeklyProgress()
     {
-        // Only calculate the goals that the player has reported.
-        double total = 0;
-        int reportedGoals = 0;
-
-        // Water
-        total += Math.Min(waterConsumed / WaterGoal, 1.0) * 100;
-        reportedGoals++;
-
-        // Sleep
-        total += Math.Min(sleepHours / SleepGoal, 1.0) * 100;
-        reportedGoals++;
-
-        // Exercises
-        if (exercisesReported)
-        {
-            total += exercisesCompleted ? 100 : 0;
-            reportedGoals++;
-        }
-
-        double progress = reportedGoals == 0
-            ? 0
-            : total / reportedGoals;
-
-        WeeklyPercentageLabel.Text = $"{progress:0}%";
-
-        // Temporary visual bar. It will be replaced with a real
-        // weekly history calculation when daily reports are stored.
-        double screenWidth =
-            DeviceDisplay.MainDisplayInfo.Width /
-            DeviceDisplay.MainDisplayInfo.Density;
-
-        WeeklyProgressBar.WidthRequest =
-            Math.Max(0, (screenWidth - 90) * progress / 100);
-
-        if (previousWeekProgress.HasValue)
-        {
-            double difference = progress - previousWeekProgress.Value;
-            string sign = difference > 0 ? "+" : "";
-
-            WeeklyComparisonLabel.Text =
-                $"{sign}{difference:0}% compared to last week";
-        }
-        else
-        {
-            WeeklyComparisonLabel.Text = "Previous week: no data yet";
-        }
+        WeeklyPercentageLabel.Text = "—";
+        WeeklyComparisonLabel.Text =
+            "No weekly report data available yet.";
     }
 
     // ---------------- OTHER BUTTONS ----------------
 
     private async void OnViewTeamTapped(object sender, TappedEventArgs e)
     {
-        await DisplayAlert("My Team",
-            "The team page will be created next.",
-            "OK");
+        await Shell.Current.GoToAsync("PlayerTeams");
     }
 
     private async void OnViewPlanTapped(object sender, TappedEventArgs e)
     {
-        await DisplayAlert("Today's plan",
-            "The full training plan will be available here.",
+        await DisplayAlert(
+            "Today's plan",
+            "Your coach's training plan will appear here when it is available.",
             "OK");
     }
-
 
     private async void OnTacticsTapped(object sender, TappedEventArgs e)
     {
         await Shell.Current.GoToAsync("Tactics");
     }
 
-
     private async void OnViewTapped(object sender, TappedEventArgs e)
     {
-        await DisplayAlert("View",
-            "The View page will be created soon.",
+        await DisplayAlert(
+            "View",
+            "This page has not been connected yet.",
             "OK");
     }
 
     private async void OnBookTapped(object sender, TappedEventArgs e)
     {
-        await DisplayAlert("Book",
-            "The Book page will be created soon.",
+        await DisplayAlert(
+            "Book",
+            "This page has not been connected yet.",
             "OK");
     }
 
     private async void OnYouTapped(object sender, TappedEventArgs e)
     {
-        await DisplayAlert("You",
-            "The profile page will be created soon.",
+        await DisplayAlert(
+            "You",
+            "This page has not been connected yet.",
             "OK");
     }
 }

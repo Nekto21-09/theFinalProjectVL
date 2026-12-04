@@ -15,4 +15,8 @@
         ContentTemplate="{DataTemplate local:PlayerHP}"
         Route="PlayerHP" />
 
+    <ShellContent
+        ContentTemplate="{DataTemplate local:CoachHp}"
+        Route="CoachHP" />
+
 </Shell>
